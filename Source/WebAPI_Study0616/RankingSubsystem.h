@@ -1,6 +1,4 @@
-﻿// Fill out your copyright notice in the Description page of Project Settings.
-
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
@@ -46,23 +44,29 @@ class WEBAPI_STUDY0616_API URankingSubsystem : public UGameInstanceSubsystem
 public:
     //CRUD 구현
     UFUNCTION(BlueprintCallable, Category = "Ranking")
-    void AddGameResult(const FGameResult& NewResult);
+    void AddGameResult(FGameResult& NewResult);
 
     UFUNCTION(BlueprintCallable, Category = "Ranking")
     void GetGameResults();
 
     UFUNCTION(BlueprintCallable, Category = "Ranking")
-    void GetGameResult(int32 targetId);
+    void GetGameResult(int32 TargetId);
 
     UFUNCTION(BlueprintCallable, Category = "Ranking")
-    void UpdateGameResult(const FGameResult& NewResult);
+    void UpdateGameResult(FGameResult& NewResult);
 
     UFUNCTION(BlueprintCallable, Category = "Ranking")
-    void DeleteGameResult(int32 targetId);
+    void DeleteGameResult(int32 TargetId);
 
+    //델리게이트
+    UPROPERTY(BlueprintAssignable, Category = "Ranking|Event") 
+    FOnActionSuccessSignature OnAddCompleted; 
 
     UPROPERTY(BlueprintAssignable, Category = "Ranking|Event")
-    FOnActionSuccessSignature OnActionCompleted;
+    FOnActionSuccessSignature OnUpdateCompleted; 
+
+    UPROPERTY(BlueprintAssignable, Category = "Ranking|Event")
+    FOnActionSuccessSignature OnDeleteCompleted;
 
     UPROPERTY(BlueprintAssignable, Category = "Ranking|Event")
     FOnGetRankingSignature OnGetRankingCompleted;
@@ -72,9 +76,6 @@ public:
 private:
     //WebAPI URL
     FString BaseURL = TEXT("https://localhost:7777/api/");
-
-    //FGameResult를 JSON 문자열로 변환하는 함수
-    FString MakeJsonFromGameResult(const FGameResult& NewResult);
 
     //CRUD 응답처리 함수
     void OnAddGameRusultResponse(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bConnectedSuccessfully);
