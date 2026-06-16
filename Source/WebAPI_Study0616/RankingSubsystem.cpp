@@ -26,6 +26,7 @@ static void JsonObjectToGameResult(const TSharedPtr<FJsonObject>& JsonObject, OU
 		OutReuslt.Score = static_cast<int32>(ResultValue);
 	};
 	JsonObject->TryGetStringField(TEXT("Date"), OutReuslt.Date);
+	JsonObject->TryGetStringField(TEXT("FixDate"), OutReuslt.FixDate);
 }
 
 //FGameResult를 JSON 문자열로 변환하는 함수
@@ -38,6 +39,7 @@ static FString MakeJsonFromGameResult(const FGameResult& NewResult)
 	JsonObject->SetStringField(TEXT("UserName"), NewResult.UserName);
 	JsonObject->SetNumberField(TEXT("Score"), (double)NewResult.Score);
 	JsonObject->SetStringField(TEXT("Date"), NewResult.Date);
+	JsonObject->SetStringField(TEXT("FixDate"), NewResult.FixDate);
 
 	//제이슨오브젝트 -> 제이슨문자열로 변환
 	FString JsonString;
@@ -103,18 +105,19 @@ void URankingSubsystem::GetGameResult(int32 TargetId)
 	Request->ProcessRequest();
 }
 
-void URankingSubsystem::UpdateGameResult(FGameResult& NewResult)
+void URankingSubsystem::UpdateGameResult(int32 TargetId, FGameResult& NewResult)
 {
-	if (NewResult.Date.IsEmpty())
+	if (NewResult.FixDate.IsEmpty())
 	{
-		NewResult.Date = FDateTime::UtcNow().ToIso8601(); //국제 표준시
+		NewResult.FixDate = FDateTime::UtcNow().ToIso8601(); //국제 표준시
 	}
 	//Json 생성
 	FString JsonBody = MakeJsonFromGameResult(NewResult);
 
 	//HTTP 요청 객체를 생성
 	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = FHttpModule::Get().CreateRequest();
-	Request->SetURL(BaseURL);
+	FString Url = BaseURL + FString::FromInt(TargetId);
+	Request->SetURL(Url);
 	Request->SetVerb(TEXT("PUT"));
 	Request->SetHeader(TEXT("Content-Type"), TEXT("Application/json"));
 	Request->SetContentAsString(JsonBody);

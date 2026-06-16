@@ -26,6 +26,8 @@ struct FGameResult
     int32 Score=0;
     UPROPERTY(BlueprintReadWrite, EditAnywhere)
     FString Date; //굳이 Date타입 안씀
+    UPROPERTY(BlueprintReadWrite, EditAnywhere)
+    FString FixDate; 
 };
 
 //콜백
@@ -53,7 +55,7 @@ public:
     void GetGameResult(int32 TargetId);
 
     UFUNCTION(BlueprintCallable, Category = "Ranking")
-    void UpdateGameResult(FGameResult& NewResult);
+    void UpdateGameResult(int32 TargetId,FGameResult& NewResult);
 
     UFUNCTION(BlueprintCallable, Category = "Ranking")
     void DeleteGameResult(int32 TargetId);
